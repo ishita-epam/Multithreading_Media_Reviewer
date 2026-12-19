@@ -31,7 +31,7 @@ class Review(Base):
     )
 
     media_id: Mapped[int] = mapped_column(
-        Integer,
+        ForeignKey("media.media_id"),
         nullable=False
     )
 
