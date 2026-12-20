@@ -1,0 +1,95 @@
+from database.connection import SessionLocal
+from src.services.media_services import add_media, list_media, search_media, top_rated
+from src.services.review_services import submit_review
+from src.services.user_services import add_user, get_user
+
+def execute_command(args):
+    if args.command == "add-user":
+        with SessionLocal.begin() as session:
+            user = add_user(
+                session,
+                name=args.username
+            )
+
+        print("User added successfully!")
+        print(f"User name: {user.name}")
+
+
+    # elif args.command == "get-user":
+
+    #     with SessionLocal() as session:
+    #         user = get_user(session, args.user_id)
+
+    #         if user is None:
+    #             print(f"User with ID {args.user_id} not found.")
+    #             return
+
+    #     print("User Details")
+    #     print(f"User ID: {user.user_id}")
+    #     print(f"Username: {user.name}")
+
+    elif args.command == "add-media":
+
+        with SessionLocal.begin() as session:
+            media = add_media(
+                session,
+                media_type=args.type,
+                title=args.title,
+                genre=args.genre,
+                creator_name=args.creator
+            )
+
+        print(f"Media added successfully!")
+        print(f"Media ID: {media.media_id}")
+        print(f"Title: {media.title}")
+        print(f"Type: {media.type}")
+        print(f"Genre: {media.genre}")
+        print(f"Creator: {media.creator_name}")
+
+    elif args.command == "list-media":
+
+        with SessionLocal() as session:
+            media_list = list_media(session)
+
+            for media in media_list:
+                print(
+                    f"{media.media_id} | "
+                    f"{media.title} | "
+                    f"{media.type} | "
+                    f"{media.genre} | "
+                    f"{media.creator_name}"
+                )
+
+    elif args.command == "search-media":
+
+        with SessionLocal() as session:
+            results = search_media(session, args.title)
+
+            for media in results:
+                print(f"{media.media_id} | {media.title}")
+
+    elif args.command == "review":
+
+        with SessionLocal.begin() as session:
+            review = submit_review(
+                session,
+                user_id=args.user_id,
+                media_id=args.media_id,
+                rating=args.rating,
+                review_text=args.review_text
+            )
+
+            print("Review submitted successfully!")
+            print(f"Review ID: {review.review_id}")
+
+    elif args.command == "top-rated":
+
+        with SessionLocal() as session:
+            results = top_rated(session, args.limit)
+
+            for media, average, review_count in results:
+                print(
+                    f"{media.title} | "
+                    f"Average rating: {average:.1f} | "
+                    f"Reviews: {review_count}"
+                )

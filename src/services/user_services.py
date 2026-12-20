@@ -12,3 +12,7 @@ def add_user(session, name: str) -> User:
     return user
 
 
+# def get_user(session, user_id: int) -> User | None:
+#     return session.get(User, user_id)
+
+
