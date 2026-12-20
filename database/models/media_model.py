@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Integer, String, DateTime, CheckConstraint
+from sqlalchemy import Integer, String, DateTime, CheckConstraint, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from database.connection import Base
 
@@ -12,6 +12,11 @@ class Media(Base):
             "type IN ('movie', 'song')",
             name="check_media_type"
         ),
+        UniqueConstraint(
+            "title",
+            "type",
+            "creator_name"
+        )
     )
 
     media_id: Mapped[int] = mapped_column(
@@ -30,6 +35,11 @@ class Media(Base):
     )
 
     genre: Mapped[str] = mapped_column(
+        String(500),
+        nullable=False
+    )
+
+    creator_name: Mapped[str] = mapped_column(
         String(500),
         nullable=False
     )
