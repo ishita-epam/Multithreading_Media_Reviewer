@@ -92,6 +92,26 @@ def create_parser():
     )
 
 
+    # Submit bulk reviews
+
+    bulk_review_parser = subparsers.add_parser(
+        "bulk-review",
+        help="Submit multiple reviews using a CSV file"
+    )
+
+    bulk_review_parser.add_argument(
+        "--file",
+        required=True,
+        help="Path to the CSV file"
+    )
+
+    bulk_review_parser.add_argument(
+        "--user-id",
+        type=int,
+        required=True
+    )
+
+
 
     # Top rated 
     top_rated_parser = subparsers.add_parser(

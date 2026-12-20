@@ -22,3 +22,21 @@ def submit_review(session, *, user_id: int, media_id: int, rating: float, review
     session.flush()
 
     return review
+
+
+
+def submit_bulk_reviews(session, *, user_id: int, reviews: list[dict]):
+    submitted_reviews = []
+
+    for review_data in reviews:
+        review = submit_review(
+            session,
+            user_id=user_id,
+            media_id=int(review_data["media_id"]),
+            rating=float(review_data["rating"]),
+            review_text=review_data["comment"]
+        )
+
+        submitted_reviews.append(review)
+
+    return submitted_reviews

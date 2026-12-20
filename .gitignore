@@ -11,3 +11,5 @@ wheels/
 
 .env
 test/
+data/
+database/db/media_review.db

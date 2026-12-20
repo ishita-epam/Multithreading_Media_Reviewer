@@ -1,7 +1,9 @@
 from database.connection import SessionLocal
 from src.services.media_services import add_media, list_media, search_media, top_rated
-from src.services.review_services import submit_review
-from src.services.user_services import add_user, get_user
+from src.services.review_services import submit_review, submit_bulk_reviews
+# from src.services.user_services import add_user, get_user
+from src.services.user_services import add_user
+from src.utils.csv_reader import read_reviews
 
 def execute_command(args):
     if args.command == "add-user":
@@ -81,6 +83,19 @@ def execute_command(args):
 
             print("Review submitted successfully!")
             print(f"Review ID: {review.review_id}")
+    
+    elif args.command == "bulk-review":
+
+        reviews = read_reviews(args.file)
+
+        with SessionLocal.begin() as session:
+            submitted_reviews = submit_bulk_reviews(
+                session,
+                user_id=args.user_id,
+                reviews=reviews
+            )
+
+        print(f"Successfully submitted {len(submitted_reviews)} reviews!")
 
     elif args.command == "top-rated":
 
