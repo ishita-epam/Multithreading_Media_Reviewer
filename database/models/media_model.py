@@ -9,7 +9,7 @@ class Media(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "type IN ('movie', 'song')",
+            "type IN ('movie', 'song', 'web_show')",
             name="check_media_type"
         ),
         UniqueConstraint(
