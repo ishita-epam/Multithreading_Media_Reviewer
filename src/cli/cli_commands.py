@@ -1,6 +1,7 @@
 from database.connection import SessionLocal
 from src.services.media_services import add_media, list_media, search_media, top_rated
-from src.services.review_services import submit_review, submit_bulk_reviews
+# from src.services.review_services import submit_review, submit_bulk_reviews
+from src.services.review_services import submit_review, submit_reviews_concurrently
 # from src.services.user_services import add_user, get_user
 from src.services.user_services import add_user
 from src.utils.csv_reader import read_reviews
@@ -17,18 +18,18 @@ def execute_command(args):
         print(f"User name: {user.name}")
 
 
-    # elif args.command == "get-user":
+    elif args.command == "get-user":
 
-    #     with SessionLocal() as session:
-    #         user = get_user(session, args.user_id)
+        with SessionLocal() as session:
+            user = get_user(session, args.user_id)
 
-    #         if user is None:
-    #             print(f"User with ID {args.user_id} not found.")
-    #             return
+            if user is None:
+                print(f"User with ID {args.user_id} not found.")
+                return
 
-    #     print("User Details")
-    #     print(f"User ID: {user.user_id}")
-    #     print(f"Username: {user.name}")
+        print("User Details")
+        print(f"User ID: {user.user_id}")
+        print(f"Username: {user.name}")
 
     elif args.command == "add-media":
 
@@ -84,18 +85,44 @@ def execute_command(args):
             print("Review submitted successfully!")
             print(f"Review ID: {review.review_id}")
     
-    elif args.command == "bulk-review":
+    # elif args.command == "bulk-review":
 
+    #     reviews = read_reviews(args.file)
+
+    #     with SessionLocal.begin() as session:
+    #         submitted_reviews = submit_bulk_reviews(
+    #             session,
+    #             user_id=args.user_id,
+    #             reviews=reviews
+    #         )
+
+    #     print(f"Successfully submitted {len(submitted_reviews)} reviews!")
+
+    elif args.command == "bulk-review":
         reviews = read_reviews(args.file)
 
-        with SessionLocal.begin() as session:
-            submitted_reviews = submit_bulk_reviews(
-                session,
-                user_id=args.user_id,
-                reviews=reviews
-            )
+        results = submit_reviews_concurrently(
+            user_id=args.user_id,
+            reviews=reviews,
+            max_workers=5
+        )
 
-        print(f"Successfully submitted {len(submitted_reviews)} reviews!")
+        successful = sum(
+            result["status"] == "success"
+            for result in results
+        )
+        failed = len(results) - successful
+
+        print(f"Total reviews: {len(results)}")
+        print(f"Successful: {successful}")
+        print(f"Failed: {failed}")
+
+        for result in results:
+            if result["status"] == "failed":
+                print(
+                    f"Media ID {result['media_id']}: "
+                    f"{result['error']}"
+                )
 
     elif args.command == "top-rated":
 
