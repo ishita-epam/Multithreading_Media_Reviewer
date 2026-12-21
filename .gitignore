@@ -10,6 +10,6 @@ wheels/
 .venv
 
 .env
-test/
+# test/
 data/
 database/db/media_review.db
