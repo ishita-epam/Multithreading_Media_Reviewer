@@ -18,18 +18,18 @@ def execute_command(args):
         print(f"User name: {user.name}")
 
 
-    elif args.command == "get-user":
+    # elif args.command == "get-user":
 
-        with SessionLocal() as session:
-            user = get_user(session, args.user_id)
+    #     with SessionLocal() as session:
+    #         user = get_user(session, args.user_id)
 
-            if user is None:
-                print(f"User with ID {args.user_id} not found.")
-                return
+    #         if user is None:
+    #             print(f"User with ID {args.user_id} not found.")
+    #             return
 
-        print("User Details")
-        print(f"User ID: {user.user_id}")
-        print(f"Username: {user.name}")
+    #     print("User Details")
+    #     print(f"User ID: {user.user_id}")
+    #     print(f"Username: {user.name}")
 
     elif args.command == "add-media":
 
