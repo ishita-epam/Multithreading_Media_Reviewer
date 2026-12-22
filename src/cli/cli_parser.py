@@ -125,4 +125,27 @@ def create_parser():
     )
 
 
+
+    # Recommend command
+    recommend_parser = subparsers.add_parser(
+        "recommend",
+        help="Get personalized recommendations for a user"
+    )
+
+    recommend_parser.add_argument(
+        "--user-id",
+        type=int,
+        required=True,
+        help="ID of the user"
+    )
+
+    recommend_parser.add_argument(
+        "--limit",
+        type=int,
+        default=8,
+        help="Number of recommendations (default: 8)"
+    )
+
+
+
     return parser
