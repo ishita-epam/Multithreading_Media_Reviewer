@@ -4,7 +4,10 @@ from src.services.media_services import add_media, list_media, search_media, top
 from src.services.review_services import submit_review, submit_reviews_concurrently
 # from src.services.user_services import add_user, get_user
 from src.services.user_services import add_user
+from src.services.recommendation_service import get_personalized_recommendations
 from src.utils.csv_reader import read_reviews
+
+
 
 def execute_command(args):
     if args.command == "add-user":
@@ -135,3 +138,47 @@ def execute_command(args):
                     f"Average rating: {average:.1f} | "
                     f"Reviews: {review_count}"
                 )
+
+
+    
+    elif args.command == "recommend":
+
+        with SessionLocal() as session:
+
+            recommendations = get_personalized_recommendations(
+                session=session,
+                user_id=args.user_id,
+                limit=args.limit
+            )
+
+        if not recommendations:
+            print("No recommendations available for this user.")
+            return
+
+        print("\n" + "=" * 55)
+        print(f" PERSONALIZED RECOMMENDATIONS FOR USER {args.user_id}")
+        print("=" * 55)
+
+        for index, recommendation in enumerate(
+            recommendations,
+            start=1
+        ):
+
+            media = recommendation["media"]
+
+            print(f"\n{index}. {media.title}")
+            print(f"   Type: {media.type}")
+            print(f"   Genre: {media.genre}")
+            print(
+                f"   Average Rating: "
+                f"{recommendation['average_rating']:.2f}/5"
+            )
+            print(
+                f"   Total Reviews: "
+                f"{recommendation['review_count']}"
+            )
+            print(f"   Recommendation Source: {recommendation['source']}")
+
+        print("\n" + "=" * 55)
+        print(f"Total recommendations: {len(recommendations)}")
+
